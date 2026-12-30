@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Bambino Super - Le missioni di Lillo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>">
+<style>
+:root{--ambra:#b45309;--ambra2:#d97706;--notte:#1e3a5f;--crema:#fffbeb;--ok:#166534;--no:#9f1239}
+*{box-sizing:border-box}
+body{margin:0;background:var(--crema);color:var(--notte);font:18px/1.5 "Trebuchet MS","Segoe UI",Verdana,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:1.75rem;line-height:1.2;margin:.5em 0 .2em;text-wrap:balance}
+h2{font-size:1.25rem;margin:.2em 0}
+.stelle{font-size:1.25rem;letter-spacing:1px}
+.spenta{filter:grayscale(1);opacity:.3}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:14px;padding:12px 20px;min-height:48px;background:var(--ambra);color:#fff}
+button:focus-visible,input:focus-visible{outline:4px solid #2563eb;outline-offset:2px}
+button.chiaro{background:#fff;color:var(--notte);border:2px solid var(--ambra2)}
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin:18px 0}
+.card{background:#fff;color:var(--notte);border:2px solid #fcd34d;padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column}
+.card .t{padding:10px 12px 14px}
+.card small{display:block;font-weight:400;color:#475569}
+.fig{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#fef3c7}
+.segna{display:grid;place-items:center;font-size:4rem}
+.box{background:#fff;border:2px solid #fcd34d;border-radius:18px;padding:18px;margin:16px 0}
+.gioco{text-align:center}
+.grande{max-width:520px;margin:12px auto;border-radius:18px;overflow:hidden}
+.scena{font-size:5rem;line-height:1.3;min-height:1.3em}
+.scena svg{max-width:300px;width:100%}
+.msg{font-size:1.2rem;font-weight:700;min-height:2em}
+.riga{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.cosa{font-size:2.6rem;background:#fef3c7;color:var(--notte);padding:8px 14px}
+.cosa[disabled]{opacity:.25;cursor:default}
+.lettere button{padding:6px;min-width:48px;background:#fff;color:var(--notte);border:2px solid #fcd34d}
+.lettere button.on{background:var(--ambra);color:#fff}
+input{font:inherit;font-size:1.4rem;text-transform:uppercase;letter-spacing:3px;text-align:center;border:3px solid var(--ambra2);border-radius:14px;padding:10px;width:min(100%,320px);color:var(--notte)}
+canvas#lav{border:2px solid #fcd34d;border-radius:14px;touch-action:none;max-width:100%}
+.premio{background:#dcfce7;color:var(--ok);border-radius:14px;padding:14px;font-weight:700}
+.rima{white-space:pre-line;font-style:italic}
+details{margin-top:12px} footer{text-align:center;color:#475569;font-size:.9rem;padding:20px 0}
+#fiocchi{position:fixed;inset:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><button class="chiaro" id="casa">🏠 Tutte le missioni</button><div class="stelle" id="stelle" role="img"></div></header>
+<main id="main" aria-live="polite"></main>
+<footer>Le missioni del libro «L'ordine è facile» • Prima leggi, poi gioca!<br>Le stelle restano solo su questo dispositivo.</footer>
+</div>
+<script>
+'use strict';
+const M=[
+{app:'Super Buone Maniere',cap:'La Cesta dei Giocattoli Felici',parola:'CESTA',e:'🧺',domanda:'Dove tornano a dormire felici i giochi e i peluche di Lillo alla fine della giornata?',rima:'Ogni gioco ha la sua casa,\nnon lasciarlo per la stanza:\nquando torna nella cesta,\ndomani si fa più festa!',grandi:'Bastano pochi giochi alla volta. Riordinate insieme e dite ad alta voce dove va ogni cosa.'},
+{app:'Nasino Pulito',cap:'Il Vento del Drago Raffreddore',parola:'FAZZOLETTO',e:'🐉',domanda:'Cosa ha usato Lillo, piegato come la vela di una barchetta, per mandare via il Drago Raffreddore?',rima:'Ffff, fa il nasino,\nsoffia piano il tuo pochino!\nUna porta chiuderai,\nl\'altra invece pulirai.',grandi:'Fate soffiare una narice alla volta e piano. Poi il fazzoletto va nel cestino e si lavano le mani.'},
+{app:'Denti Splendenti',cap:'Gli Gnomi dello Zucchero',parola:'DIAMANTE',e:'🦷',domanda:'Come quale pietra preziosa brillavano i denti puliti di Lillo sotto la lampada del bagno?',rima:'Su e giù, di qua e di là,\nogni gnomo se ne va!\nCon la schiuma alla fragola,\nil sorriso è una favola!',grandi:'Due volte al giorno, circa due minuti. A questa età serve ancora l\'aiuto di un adulto.'},
+{app:'Il Vasino Magico',cap:'Il Trono del Piccolo Re',parola:'CORONA',e:'👑',domanda:'Cosa si immaginò Lillo posata sopra i suoi capelli ricci mentre sedeva sul suo trono?',rima:'Chi ascolta la sua pancia\nal momento giusto,\ntorna a giocare\ncon ancora più gusto!',grandi:'Niente fretta e niente rimproveri per i piccoli incidenti: festeggiate ogni passo avanti.'},
+{app:'Scarpe Allacciate',cap:'La Corsa dei Due Coniglietti',parola:'CONIGLIETTO',e:'👟',domanda:'Quale animaletto dalle orecchie lunghe ha aiutato Lillo a fare il fiocco alle scarpe?',rima:'Due orecchie bianche fanno un girotondo,\nun nodo morbido, un fiocco tondo:\nora le scarpe non scappano più,\ncorro nel prato verso il cielo blu!',grandi:'Provate con la scarpa appoggiata sul tavolo e due lacci di colore diverso.'},
+{app:'Forchetta Magica',cap:'Il Banchetto del Cavaliere',parola:'CAVALIERE',e:'🍴',domanda:'Chi ha immaginato di essere Lillo mentre usava la sua forchetta con precisione a tavola?',rima:'Perché la polpetta non voleva salire sulla forchetta?\nPerché aveva paura di fare un giro\nsulle montagne russe fino alla bocca!',grandi:'Cominciate con cibi morbidi e facili da infilzare, tagliati in pezzi piccoli e sempre con un adulto vicino.'},
+{app:'Conta con le Dita',cap:'Il Teatro delle Dieci Dita',parola:'DITA',e:'🖐️',domanda:'Quali sono i dieci piccoli attori sulle mani di Lillo che lo aiutano a contare qualsiasi cosa?',rima:'Uno, due, tre, quattro e cinque qua,\nsei, sette, otto, nove e dieci là!\nSulle mie mani c\'è un teatro vero,\nconto i mirtilli: l\'errore è zero!',grandi:'Fate alzare un dito per ogni numero detto ad alta voce.'},
+{app:'Alfabeto Magico',cap:'Le Lettere del Buongiorno',parola:'CANZONE',e:'🔤',domanda:'Cosa cantano insieme le lettere dell\'alfabeto quando le metti in ordine una dopo l\'altra?',rima:'Ogni cosa al suo posto\ne un posto per ogni cosa:\ncosì la cameretta\nsembra sempre una rosa!',grandi:'Dite il suono della lettera («mmm») più che il suo nome («emme»).'}];
+const $=s=>document.querySelector(s), main=$('#main');
+const mem={leggi(k){try{return localStorage.getItem('lillo_'+k)}catch(e){return null}},scrivi(k,v){try{localStorage.setItem('lillo_'+k,v)}catch(e){}},via(){try{for(let i=1;i<9;i++){localStorage.removeItem('lillo_aperta'+i);localStorage.removeItem('lillo_fatta'+i)}}catch(e){}}};
+const fatta=n=>mem.leggi('fatta'+n)==='1';
+function el(tag,attr={},...figli){const x=document.createElement(tag);for(const k in attr){if(k==='on')x.addEventListener('click',attr[k]);else if(k==='class')x.className=attr[k];else x.setAttribute(k,attr[k])}x.append(...figli);return x}
+const btn=(t,f,c='')=>el('button',{type:'button',class:c,on:f},t);
+function parla(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function figura(n){const im=el('img',{class:'fig',src:'img/cap'+n+'.jpg',alt:M[n-1].cap});im.onerror=()=>im.replaceWith(el('div',{class:'fig segna','aria-hidden':'true'},M[n-1].e));return im}
+function stelle(){const k=M.filter((_,i)=>fatta(i+1)).length,s=$('#stelle');s.replaceChildren(...M.map((_,i)=>el('span',{class:i<k?'':'spenta'},'⭐')));s.setAttribute('aria-label',k+' stelle su 8');return k}
+function festa(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=el('canvas',{id:'fiocchi'});c.width=innerWidth;c.height=innerHeight;document.body.append(c);const x=c.getContext('2d'),p=Array.from({length:90},()=>({x:Math.random()*c.width,y:-Math.random()*c.height*.6,v:2+Math.random()*3,c:['#d97706','#2563eb','#16a34a','#e11d48'][Math.random()*4|0]}));let f=0;(function t(){x.clearRect(0,0,c.width,c.height);p.forEach(q=>{q.y+=q.v;x.fillStyle=q.c;x.fillRect(q.x,q.y,8,6)});if(++f<130)requestAnimationFrame(t);else c.remove()})()}
+function pulita(t){return t.normalize('NFD').replace(/[^a-zA-Z]/g,'').toUpperCase()}
+
+function home(){
+  $('#casa').hidden=true;const k=stelle();
+  const g=el('div',{class:'griglia'},...M.map((m,i)=>el('button',{type:'button',class:'card',on:()=>location.hash=i+1},figura(i+1),el('div',{class:'t'},m.app,el('small',{},'Capitolo '+(i+1)+(fatta(i+1)?' • ⭐ fatta':''))))));
+  main.replaceChildren(el('h1',{},'Le missioni di Lillo'),el('p',{},'Leggi il capitolo, trova la Parola Magica e accendi le 8 stelle del mantello!'));
+  if(k===8)main.append(el('div',{class:'premio'},'🏆 Tutte le stelle sono accese! Ora corri a compilare il Diploma alla fine del libro.'));
+  main.append(g);
+  if(k){let ok=false;const b=btn('Ricomincia da capo',()=>{if(!ok){ok=true;b.textContent='Tocca ancora per spegnere tutte le stelle';return}mem.via();home()},'chiaro');main.append(b)}
+}
+function missione(n){
+  const m=M[n-1];$('#casa').hidden=false;stelle();
+  main.replaceChildren(el('h1',{},m.app),el('p',{},'Capitolo '+n+' • '+m.cap),el('div',{class:'grande'},figura(n)));
+  if(mem.leggi('aperta'+n)==='1')gioca(n);else porta(n);
+}
+function porta(n){
+  const m=M[n-1];let prove=0;
+  const inp=el('input',{id:'parola',maxlength:'20',autocomplete:'off',autocapitalize:'characters',spellcheck:'false'}),msg=el('p',{class:'msg',role:'status'});
+  const f=el('form',{},el('p',{},el('label',{for:'parola'},'Scrivi la Parola Magica ('+m.parola.length+' lettere):')),inp,el('div',{class:'riga'},el('button',{type:'submit'},'✨ Apri la missione')),msg);
+  f.addEventListener('submit',e=>{e.preventDefault();if(pulita(inp.value)===m.parola){mem.scrivi('aperta'+n,'1');missione(n);main.querySelector('.gioco').scrollIntoView({block:'start'});return}
+    prove++;msg.textContent=prove<2?'Quasi! Cercala nel capitolo '+n+': è scritta tutta in MAIUSCOLO.':'Un aiutino: comincia con '+m.parola.slice(0,Math.min(prove,m.parola.length-1))+'…';inp.select()});
+  main.append(el('section',{class:'box gioco'},el('h2',{},'🔑 Trova la Parola Magica'),el('p',{},m.domanda),btn('🔊 Ascolta la domanda',()=>parla(m.domanda),'chiaro'),f));
+}
+function gioca(n){
+  const m=M[n-1],b=el('section',{class:'box gioco'});main.append(b);
+  const fine=t=>{const nuova=!fatta(n);mem.scrivi('fatta'+n,'1');stelle();b.append(el('div',{class:'premio',role:'status'},'🌟 '+t+(nuova?' Ora colora la stella del capitolo '+n+' sul libro!':''),el('div',{class:'riga'},btn('Gioca ancora',()=>missione(n),'chiaro'),btn('Altre missioni',()=>location.hash=''))));festa()};
+  GIOCHI[n-1](b,fine);
+  main.append(el('section',{class:'box'},el('h2',{},'Da leggere insieme'),el('p',{class:'rima'},m.rima),btn('🔊 Ascolta',()=>parla(m.rima.replace(/\n/g,' ')),'chiaro'),el('details',{},el('summary',{},'Per mamma, papà e nonni'),el('p',{},m.grandi))));
+}
+// Giochi a passi: [scena, frase, pulsante]
+function passi(b,lista,fine,finale){let i=0;const s=el('div',{class:'scena'}),t=el('p',{class:'msg'}),r=el('div',{class:'riga'});b.append(s,t,r);
+  (function v(){const [sc,fr,pu]=lista[i];if(sc.startsWith('<svg'))s.innerHTML=sc;else s.textContent=sc;t.textContent=fr;r.replaceChildren();if(pu)r.append(btn(pu,()=>{i++;v()}));else fine(finale)})()}
+function scarpa(k){const L='fill="none" stroke-width="9" stroke-linecap="round"',a='#e11d48',z='#2563eb';
+  const f=[`<path d="M130 95Q80 60 45 80" stroke="${a}" ${L}/><path d="M170 95Q220 60 255 80" stroke="${z}" ${L}/>`,
+  `<path d="M175 105Q110 95 50 60" stroke="${a}" ${L}/><path d="M125 105Q190 95 250 60" stroke="${z}" ${L}/>`,
+  `<path d="M150 100Q60 20 80 90Q95 115 150 100" stroke="${a}" ${L}/><path d="M150 100Q200 80 250 100" stroke="${z}" ${L}/>`,
+  `<path d="M150 100Q60 20 80 90Q95 115 150 100" stroke="${a}" ${L}/><path d="M150 100Q240 20 220 90Q205 115 150 100" stroke="${z}" ${L}/>`,
+  `<path d="M165 105Q70 90 90 40Q115 20 165 105" stroke="${a}" ${L}/><path d="M135 105Q230 90 210 40Q185 20 135 105" stroke="${z}" ${L}/>`,
+  `<path d="M150 98Q50 30 60 95Q75 125 150 98L110 150" stroke="${a}" ${L}/><path d="M150 98Q250 30 240 95Q225 125 150 98L190 150" stroke="${z}" ${L}/><circle cx="150" cy="98" r="13" fill="#7c3aed"/>`][k];
+  return `<svg viewBox="0 0 300 220" role="img" aria-label="Disegno dei lacci, passo ${k+1}"><path d="M75 215Q55 40 150 30Q245 40 225 215Z" fill="#fde68a" stroke="#b45309" stroke-width="4"/><path d="M110 215V75Q150 55 190 75V215Z" fill="#fff" stroke="#b45309" stroke-width="3"/><g stroke="#94a3b8" stroke-width="7" stroke-linecap="round"><path d="M112 165L188 185M188 165L112 185M112 130L188 150M188 130L112 150"/></g>${f}</svg>`}
+function mani(k){const mano=(x,q,sp)=>{let r='';for(let i=0;i<5;i++){const su=i<q,p=sp?4-i:i,h=su?[48,66,72,66,52][i]:16;r+=`<rect x="${x+p*23}" y="${88-h}" width="19" height="${h+14}" rx="9" fill="${su?'#f59e0b':'#fcd9a5'}" stroke="#92400e" stroke-width="2"/>`}return r+`<rect x="${x-2}" y="84" width="115" height="66" rx="24" fill="#fcd9a5" stroke="#92400e" stroke-width="2"/>`};
+  return `<svg viewBox="0 0 290 160" role="img" aria-label="Due mani con alcune dita alzate">${mano(12,Math.min(k,5),true)}${mano(163,Math.max(0,k-5),false)}</svg>`}
+const mescola=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const GIOCHI=[
+function(b,fine){const t=el('p',{class:'msg'},'Tocca i giochi e mandali a dormire nella cesta!'),r=el('div',{class:'riga'}),c=el('div',{class:'scena'},'🧺');b.append(t,r,c);let k=0;
+  [['🧸','orsacchiotto'],['🚗','macchinina'],['⚽','palla'],['🧩','puzzle'],['🪀','yo-yo']].forEach(([e,nome])=>{const x=el('button',{type:'button',class:'cosa','aria-label':nome,on:()=>{x.disabled=true;k++;t.textContent=k<5?'Bravo! Ne mancano '+(5-k)+'.':'Tutto in ordine!';if(k===5)amico()}},e);r.append(x)});
+  function amico(){r.replaceChildren();c.textContent='🧒🚗👧';t.textContent='Un\'amica prende il tuo gioco senza chiedere. Cosa fai?';const g=btn('Glielo chiedo con gentilezza',()=>{r.replaceChildren();c.textContent='🤝';t.textContent='Le parole gentili aprono ogni porta!';fine('Sei un vero campione di buone maniere!')}),s=btn('Glielo strappo di mano',()=>{t.textContent='Così lei si rattrista. Prova con le parole!'},'chiaro');r.append(...mescola([g,s]))}},
+function(b,f){passi(b,[['🐉','Il Drago Raffreddore soffia nel nasino!','1. Prendi il fazzoletto'],['🤧','Chiudi una narice con il dito.','2. Soffia piano'],['💨','Ora chiudi l\'altra narice.','3. Soffia ancora'],['🗑️','Il fazzoletto usato va nel cestino.','4. Butta il fazzoletto'],['🧼','Ultimo passo: le manine!','5. Lava le mani'],['✨','Il Drago è volato via!']],f,'Nasino pulito e mani lavate!')},
+function(b,fine){const t=el('p',{class:'msg'},'Tocca ogni dentino per spazzolarlo!'),r=el('div',{class:'riga'});b.append(el('div',{class:'scena'},'🪥'),t,r);let k=0;for(let i=1;i<7;i++){const x=el('button',{type:'button',class:'cosa','aria-label':'Dentino '+i,on:()=>{if(x.dataset.ok)return;x.dataset.ok=1;x.textContent='✨';k++;t.textContent=k<6?'Bravo! Uno gnomo è scappato.':'Tutti i denti brillano!';if(k===6)r.replaceChildren(btn('Sciacqua la bocca 💦',()=>{r.replaceChildren();t.textContent='Bocca fresca e pulita!';fine('I tuoi denti brillano come un diamante!')}))}},'🦷');r.append(x)}},
+function(b,f){passi(b,[['🧒','Senti il pizzicorino nella pancia?','1. Ascolto la pancia'],['🏃','I giochi ti aspettano: corri in bagno!','2. Vado in bagno'],['👑','Ecco il trono del piccolo re!','3. Mi siedo tranquillo'],['😌','Respira piano… plin-plin!','4. Fatto!'],['🧼','Un re si lava sempre le mani.','5. Lavo le mani'],['🎉','La torre di cubi è ancora lì ad aspettarti!']],f,'Missione compiuta, piccolo re!')},
+function(b,f){passi(b,[[scarpa(0),'Prendi un laccio per mano.','1. Incrocio i lacci'],[scarpa(1),'Un laccio passa sotto l\'altro. Tira!','2. Faccio un orecchio'],[scarpa(2),'Ecco il primo orecchio del coniglietto!','3. Faccio l\'altro orecchio'],[scarpa(3),'Due orecchie lunghe e morbide!','4. Le orecchie si abbracciano'],[scarpa(4),'Una gira intorno all\'altra ed entra nel buco.','5. Tiro piano'],[scarpa(5),'Che bel fiocco!']],f,'Un fiocco da vero campione!')},
+function(b,fine){const t=el('p',{class:'msg'},'Tocca un boccone: dita morbide sulla forchetta!'),r=el('div',{class:'riga'}),s=el('div',{class:'scena'},'🍽️'),a=el('div',{class:'riga'});b.append(s,t,r,a);let k=0,pieno=false;[['🧆','polpetta'],['🍝','pasta'],['🧆','polpetta'],['🥕','carota']].forEach(([e,nome])=>{const x=el('button',{type:'button',class:'cosa','aria-label':nome,on:()=>{if(pieno)return;pieno=true;x.disabled=true;s.textContent='🍴'+e;t.textContent='Zac! Preso al primo colpo.';a.replaceChildren(btn('Porta alla bocca 😋',()=>{pieno=false;k++;s.textContent='😋';a.replaceChildren();if(k<4)t.textContent='Mastica con calma, a bocca chiusa. Un altro?';else{t.textContent='Piatto finito!';a.append(btn('Porto il piatto al lavello',()=>{a.replaceChildren();s.textContent='🛡️';t.textContent='Tavola in ordine!';fine('Complimenti, prode cavaliere!')}))}}))}},e);r.append(x)})},
+function(b,fine){const s=el('div',{class:'scena'}),t=el('p',{class:'msg'}),r=el('div',{class:'riga'}),p=el('p',{});b.append(el('p',{},'Quante dita sono alzate?'),s,t,r,p);const giri=[...mescola([1,2,3,4,5]).slice(0,3),...mescola([6,7,8,9,10]).slice(0,3)];let i=0;(function v(){const n=giri[i];s.innerHTML=mani(n);p.textContent='Domanda '+(i+1)+' di 6';const o=new Set([n]);while(o.size<3)o.add(Math.min(10,Math.max(1,n-3+(Math.random()*7|0))));r.replaceChildren(...[...o].sort((x,y)=>x-y).map(q=>btn(String(q),()=>{if(q!==n){t.textContent='Riprova: conta piano, un dito alla volta.';return}parla(String(n));t.textContent='Sì, sono '+n+'!';r.replaceChildren();if(++i<6)setTimeout(()=>{t.textContent='';v()},1100);else{p.textContent='';fine('Le tue dieci dita sono attori bravissimi!')}})))})()},
+function(b,fine){const A=[['A','Aereo','✈️'],['B','Barca','⛵'],['C','Cane','🐕'],['D','Dado','🎲'],['E','Elefante','🐘'],['F','Fiore','🌸'],['G','Gatto','🐱'],['H','Hotel','🏨'],['I','Isola','🏝️'],['L','Libro','📖'],['M','Mela','🍎'],['N','Naso','👃'],['O','Orso','🐻'],['P','Palla','⚽'],['Q','Quaderno','📓'],['R','Rana','🐸'],['S','Sole','☀️'],['T','Treno','🚂'],['U','Uovo','🥚'],['V','Vaso','🏺'],['Z','Zebra','🦓']];
+  const t=el('p',{class:'msg'}),r=el('div',{class:'riga lettere'}),c=el('canvas',{id:'lav',width:'320',height:'220','aria-label':'Lavagna per ricalcare la lettera'}),z=el('div',{class:'riga'}),x=c.getContext('2d'),viste=new Set();let cur=A[0],giu=false,fin=false;
+  const sfondo=()=>{x.fillStyle='#fffbeb';x.fillRect(0,0,320,220);x.font='bold 170px "Trebuchet MS",Verdana,sans-serif';x.fillStyle='#fcd34d';x.textAlign='center';x.textBaseline='middle';x.fillText(cur[0],160,118)};
+  const pos=e=>{const q=c.getBoundingClientRect();return[(e.clientX-q.left)*320/q.width,(e.clientY-q.top)*220/q.height]};
+  c.addEventListener('pointerdown',e=>{giu=true;try{c.setPointerCapture(e.pointerId)}catch(_){}x.beginPath();x.moveTo(...pos(e))});c.addEventListener('pointermove',e=>{if(!giu)return;x.lineWidth=10;x.lineCap='round';x.strokeStyle='#1e3a5f';x.lineTo(...pos(e));x.stroke()});['pointerup','pointercancel'].forEach(k=>c.addEventListener(k,()=>giu=false));
+  const scegli=(l,q,voce)=>{cur=l;r.querySelectorAll('button').forEach(k=>k.classList.toggle('on',k===q));t.textContent=l[2]+' '+l[0]+' come '+l[1];sfondo();if(voce){parla(l[0]+', come '+l[1]);viste.add(l[0]);conta.textContent=viste.size<5?'Lettere scoperte: '+viste.size+' di 5':'Hai scoperto '+viste.size+' lettere!';if(viste.size>=5&&!fin){fin=true;fine('Le lettere cantano la loro canzone!')}}};
+  const conta=el('p',{},'Tocca 5 lettere e ricalcale con il dito!');A.forEach(l=>{const q=btn(l[0],()=>scegli(l,q,true));r.append(q)});z.append(btn('Pulisci la lavagna',sfondo,'chiaro'));b.append(conta,r,t,c,z);scegli(A[0],null,false)}
+];
+$('#casa').addEventListener('click',()=>location.hash='');
+function rotta(){document.querySelectorAll('#fiocchi').forEach(c=>c.remove());try{speechSynthesis.cancel()}catch(e){}const n=/^#[1-8]$/.test(location.hash)?+location.hash[1]:0;n?missione(n):home();scrollTo(0,0)}
+addEventListener('hashchange',rotta);rotta();
+</script>
+</body>
+</html>
